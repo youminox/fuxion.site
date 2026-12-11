@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { cleanSeoTitle, SITE_URL } from "@/lib/data";
 import {
-  cleanSeoTitle,
   getAllBlogCategories,
   getArticlesByBlogCategory,
   getBlogCategoryBySlug,
-  SITE_URL,
-} from "@/lib/data";
+} from "@/lib/articles";
+
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return getAllBlogCategories().map((c) => ({ slug: c.slug }));

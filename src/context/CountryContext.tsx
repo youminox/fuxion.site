@@ -13,11 +13,13 @@ import {
   DEFAULT_COUNTRY_CODE,
   getAllCountries,
   getCountryConfig,
-  getProductsForCountry,
   isValidCountryCode,
+  localizeCatalogProduct,
   localizeProduct,
+  type CatalogProduct,
   type CountryCode,
   type CountryConfig,
+  type LocalizedCatalogProduct,
   type LocalizedProduct,
   type Product,
 } from "@/lib/data";
@@ -142,7 +144,7 @@ interface CountryContextValue {
   countries: CountryConfig[];
   setCountryCode: (code: CountryCode) => void;
   localize: (product: Product) => LocalizedProduct;
-  countryProducts: LocalizedProduct[];
+  localizeCatalog: (product: CatalogProduct | Product) => LocalizedCatalogProduct;
 }
 
 const CountryContext = createContext<CountryContextValue | null>(null);
@@ -184,8 +186,9 @@ export function CountryProvider({ children }: { children: ReactNode }) {
     [countryCode]
   );
 
-  const countryProducts = useMemo(
-    () => getProductsForCountry(countryCode),
+  const localizeCatalog = useCallback(
+    (product: CatalogProduct | Product) =>
+      localizeCatalogProduct(product, countryCode),
     [countryCode]
   );
 
@@ -196,9 +199,9 @@ export function CountryProvider({ children }: { children: ReactNode }) {
       countries,
       setCountryCode,
       localize,
-      countryProducts,
+      localizeCatalog,
     }),
-    [countryCode, country, countries, setCountryCode, localize, countryProducts]
+    [countryCode, country, countries, setCountryCode, localize, localizeCatalog]
   );
 
   return (
@@ -216,7 +219,8 @@ export function useCountry(): CountryContextValue {
       countries: getAllCountries(),
       setCountryCode: () => {},
       localize: (p: Product) => localizeProduct(p, DEFAULT_COUNTRY_CODE),
-      countryProducts: getProductsForCountry(DEFAULT_COUNTRY_CODE),
+      localizeCatalog: (p: CatalogProduct | Product) =>
+        localizeCatalogProduct(p, DEFAULT_COUNTRY_CODE),
     };
   }
   return ctx;

@@ -1,12 +1,10 @@
 import productsData from "@/data/products.json";
 import categoriesData from "@/data/categories.json";
-import articlesData from "@/data/articles.json";
-import blogCategoriesData from "@/data/blogCategories.json";
 import countriesData from "@/data/countries.json";
 import countryCatalogData from "@/data/country_catalog.json";
 
 export const SITE_URL = "https://fuxion.site";
-export const SITE_NAME = "FuXion Oficial";
+export const SITE_NAME = "Catálogo FuXion | Distribuidor Autorizado";
 export const SHOP_BASE_URL = "https://carlos-lingan.site.fuxion.com";
 export const SHOP_TIENDA_URL = "https://carlos-lingan.site.fuxion.com/pe/tienda/";
 export const LEGAL_OWNER = "CARLOS EDEN LINGAN BORJA";
@@ -75,6 +73,18 @@ export interface CountryProductOffer {
   presentations: ProductPresentation[];
 }
 
+export interface CatalogProductOffer {
+  available: boolean;
+  localName: string;
+  sku: string;
+  formattedPrice: string;
+  pack: string;
+  perStickFormatted: string;
+  inStock: boolean;
+  shopUrl: string;
+  presentationsCount: number;
+}
+
 export interface CountryDirectoryItem {
   sku: string;
   name: string;
@@ -139,11 +149,41 @@ export interface Product {
   countryOffers?: Partial<Record<CountryCode, CountryProductOffer>>;
 }
 
+export interface CatalogProduct {
+  slug: string;
+  sku: string;
+  cleanName: string;
+  categorySlug: string;
+  categoryName: string;
+  badge: string;
+  isFlagship: boolean;
+  formattedPrice: string;
+  pack: string;
+  perStickFormatted: string;
+  inStock: boolean;
+  shopUrl: string;
+  image: string;
+  shortDescription: string;
+  searchKeywords: string;
+  presentationsCount: number;
+  countryOffers?: Partial<Record<CountryCode, CatalogProductOffer>>;
+}
+
 export interface LocalizedProduct extends Product {
   activeCountry: CountryConfig;
   availableInCountry: boolean;
   localName: string;
   rawLocalName: string;
+  currencyCode: string;
+  currencySymbol: string;
+  currencyLabel: string;
+  taxLabel: string;
+}
+
+export interface LocalizedCatalogProduct extends CatalogProduct {
+  activeCountry: CountryConfig;
+  availableInCountry: boolean;
+  localName: string;
   currencyCode: string;
   currencySymbol: string;
   currencyLabel: string;
@@ -161,6 +201,8 @@ export interface Category {
   seoTitle: string;
   seoDescription: string;
 }
+
+export type ArticleSeoStatus = "indexed" | "redirect" | "vault";
 
 export type ArticleBlock =
   | {
@@ -245,20 +287,15 @@ export interface BlogCategoryHub {
 }
 
 export interface ArticleSummary {
-  id: number;
   slug: string;
   title: string;
   excerpt: string;
   clusterSlug: string;
   clusterName: string;
-  categorySlug?: string;
   readingTime: string;
-  focusTopic: string;
   primaryProductSlug: string;
-  primaryProductSku: string;
-  primaryProductShopUrl: string;
   heroImage?: string;
-  heroAlt?: string;
+  prices?: Partial<Record<CountryCode, string>>;
 }
 
 export interface Article {
@@ -283,6 +320,9 @@ export interface Article {
   primaryProductDirectUrl: string;
   secondaryProductSlugs: string[];
   focusTopic: string;
+  seoStatus?: ArticleSeoStatus;
+  redirectTo?: string;
+  releaseAt?: string;
   layoutVariant?: "guide" | "editorial" | "checklist" | "comparison";
   cardPosition?: number;
   cardContextNote?: string;
@@ -297,8 +337,6 @@ export interface Article {
 const countries: CountryConfig[] = countriesData as CountryConfig[];
 const products: Product[] = productsData as unknown as Product[];
 const categories: Category[] = categoriesData as Category[];
-const articles: Article[] = articlesData as Article[];
-const blogCategories: BlogCategoryHub[] = blogCategoriesData as BlogCategoryHub[];
 const directoryByCountry = (
   countryCatalogData as unknown as {
     directoryByCountry: Record<CountryCode, CountryDirectoryItem[]>;
@@ -320,6 +358,66 @@ export function getCountryConfig(code?: string | null): CountryConfig {
     countries.find((c) => c.code === norm) ||
     countries.find((c) => c.code === DEFAULT_COUNTRY_CODE)!
   );
+}
+
+export function toCatalogProduct(product: Product): CatalogProduct {
+  const slimOffers: Partial<Record<CountryCode, CatalogProductOffer>> = {};
+  if (product.countryOffers) {
+    for (const [code, offer] of Object.entries(product.countryOffers)) {
+      if (!offer || !offer.available) continue;
+      slimOffers[code as CountryCode] = {
+        available: true,
+        localName: offer.localName,
+        sku: offer.sku,
+        formattedPrice: offer.formattedPrice,
+        pack: offer.pack,
+        perStickFormatted: offer.perStickFormatted,
+        inStock: offer.inStock,
+        shopUrl: offer.shopUrl,
+        presentationsCount: offer.presentations?.length || 1,
+      };
+    }
+  }
+
+  const searchKeywords = [
+    product.cleanName,
+    product.badge,
+    ...(product.ingredients || []).slice(0, 3),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 90);
+
+  const shortDesc =
+    product.shortDescription.length > 115
+      ? `${product.shortDescription.slice(0, 112).trimEnd()}…`
+      : product.shortDescription;
+
+  return {
+    slug: product.slug,
+    sku: product.sku,
+    cleanName: product.cleanName,
+    categorySlug: product.categorySlug,
+    categoryName: product.categoryName,
+    badge: product.badge,
+    isFlagship: product.isFlagship,
+    formattedPrice: product.formattedPrice,
+    pack: product.pack,
+    perStickFormatted: product.perStickFormatted,
+    inStock: product.inStock,
+    shopUrl: product.shopUrl,
+    image: product.bodegonImage || product.mainImage,
+    shortDescription: shortDesc,
+    searchKeywords,
+    presentationsCount: product.presentations?.length || 1,
+    countryOffers: slimOffers,
+  };
+}
+
+const catalogProducts: CatalogProduct[] = products.map(toCatalogProduct);
+
+export function getCatalogProducts(): CatalogProduct[] {
+  return catalogProducts;
 }
 
 export function localizeProduct(
@@ -355,7 +453,6 @@ export function localizeProduct(
     };
   }
 
-  // Fallback when product is not sold in the selected country
   return {
     ...product,
     activeCountry: country,
@@ -369,6 +466,49 @@ export function localizeProduct(
     inStock: false,
     shopUrl: country.shopTiendaUrl,
     directProductUrl: country.shopTiendaUrl,
+  };
+}
+
+export function localizeCatalogProduct(
+  product: CatalogProduct | Product,
+  countryCode: CountryCode = DEFAULT_COUNTRY_CODE
+): LocalizedCatalogProduct {
+  const base: CatalogProduct =
+    "searchKeywords" in product ? product : toCatalogProduct(product);
+  const country = getCountryConfig(countryCode);
+  const offer = base.countryOffers?.[country.code];
+
+  if (offer && offer.available) {
+    return {
+      ...base,
+      activeCountry: country,
+      availableInCountry: true,
+      localName: offer.localName || base.cleanName,
+      sku: offer.sku,
+      formattedPrice: offer.formattedPrice,
+      currencyCode: country.currencyCode,
+      currencySymbol: country.currencySymbol,
+      currencyLabel: country.currencyLabel,
+      taxLabel: country.taxLabel,
+      pack: offer.pack,
+      perStickFormatted: offer.perStickFormatted,
+      inStock: offer.inStock,
+      shopUrl: offer.shopUrl,
+      presentationsCount: offer.presentationsCount,
+    };
+  }
+
+  return {
+    ...base,
+    activeCountry: country,
+    availableInCountry: false,
+    localName: base.cleanName,
+    currencyCode: country.currencyCode,
+    currencySymbol: country.currencySymbol,
+    currencyLabel: country.currencyLabel,
+    taxLabel: country.taxLabel,
+    inStock: false,
+    shopUrl: country.shopTiendaUrl,
   };
 }
 
@@ -455,111 +595,10 @@ export function getCategoryBySlug(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
 }
 
-export function getAllArticles(): Article[] {
-  return articles;
-}
-
-export function getArticleBySlug(slug: string): Article | undefined {
-  return articles.find((a) => a.slug === slug);
-}
-
-export function getArticlesByProduct(productSlug: string, limit = 12): Article[] {
-  const primary = articles.filter((a) => a.primaryProductSlug === productSlug);
-  const secondary = articles.filter(
-    (a) =>
-      a.primaryProductSlug !== productSlug &&
-      a.secondaryProductSlugs.includes(productSlug)
-  );
-  const combined = [...primary, ...secondary];
-  if (combined.length >= limit) return combined.slice(0, limit);
-  const rest = articles.filter((a) => !combined.some((d) => d.slug === a.slug));
-  return [...combined, ...rest].slice(0, limit);
-}
-
-export function getArticlesByCategory(categorySlug: string, limit = 9): Article[] {
-  const catProducts = new Set(
-    products.filter((p) => p.categorySlug === categorySlug).map((p) => p.slug)
-  );
-  const matched = articles.filter((a) => catProducts.has(a.primaryProductSlug));
-  return matched.slice(0, limit);
-}
-
-export function getAllBlogCategories(): BlogCategoryHub[] {
-  return blogCategories;
-}
-
-export function getBlogCategoryBySlug(slug: string): BlogCategoryHub | undefined {
-  return blogCategories.find((c) => c.slug === slug);
-}
-
-export function getArticlesByBlogCategory(categorySlug: string): Article[] {
-  return articles.filter((a) => a.categorySlug === categorySlug);
-}
-
-export function toArticleSummary(a: Article): ArticleSummary {
-  return {
-    id: a.id,
-    slug: a.slug,
-    title: a.title,
-    excerpt: a.excerpt,
-    clusterSlug: a.clusterSlug,
-    clusterName: a.clusterName,
-    categorySlug: a.categorySlug,
-    readingTime: a.readingTime,
-    focusTopic: a.focusTopic,
-    primaryProductSlug: a.primaryProductSlug,
-    primaryProductSku: a.primaryProductSku,
-    primaryProductShopUrl: a.primaryProductShopUrl,
-    heroImage: a.heroImage,
-    heroAlt: a.heroAlt,
-  };
-}
-
-export function getArticleSummaries(): ArticleSummary[] {
-  return articles.map(toArticleSummary);
-}
-
-export function getRelatedArticlesForArticle(article: Article, limit = 6): Article[] {
-  const sameBlogCategory = article.categorySlug
-    ? articles.filter(
-        (a) => a.slug !== article.slug && a.categorySlug === article.categorySlug
-      )
-    : [];
-  const rotatedCategory: Article[] = [];
-  if (sameBlogCategory.length > 0) {
-    const startCat = (article.id * 3) % sameBlogCategory.length;
-    for (let i = 0; i < sameBlogCategory.length; i++) {
-      rotatedCategory.push(sameBlogCategory[(startCat + i) % sameBlogCategory.length]);
-    }
-  }
-
-  const sameProduct = articles.filter(
-    (a) =>
-      a.slug !== article.slug &&
-      a.primaryProductSlug === article.primaryProductSlug &&
-      !rotatedCategory.some((c) => c.slug === a.slug)
-  );
-  const sameCluster = articles.filter(
-    (a) =>
-      a.slug !== article.slug &&
-      a.primaryProductSlug !== article.primaryProductSlug &&
-      a.clusterSlug === article.clusterSlug &&
-      !rotatedCategory.some((c) => c.slug === a.slug)
-  );
-
-  const rotatedCluster: Article[] = [];
-  if (sameCluster.length > 0) {
-    const startIdx = (article.id * 5) % sameCluster.length;
-    for (let i = 0; i < sameCluster.length; i++) {
-      rotatedCluster.push(sameCluster[(startIdx + i) % sameCluster.length]);
-    }
-  }
-
-  return [...rotatedCategory.slice(0, 3), ...sameProduct, ...rotatedCluster].slice(0, limit);
-}
-
 export function cleanSeoTitle(rawTitle: string): string {
   return rawTitle
+    .replace(/\s*\|\s*Catálogo\s+FuXion.*$/i, "")
+    .replace(/\s*\|\s*FuXion\s+Oficial.*$/i, "")
     .replace(/\s*\|\s*FuXion\s+Per[uú]\s*$/i, "")
     .replace(/\s*—\s*FuXion\s+Per[uú]\s*$/i, "")
     .trim();
@@ -606,21 +645,4 @@ export function getMerchantOfferExtras(countryCode: CountryCode = "pe") {
       returnFees: "https://schema.org/FreeReturn",
     },
   };
-}
-
-export function getArticleClusters(): { slug: string; name: string; count: number }[] {
-  const map = new Map<string, { slug: string; name: string; count: number }>();
-  for (const a of articles) {
-    const existing = map.get(a.clusterSlug);
-    if (existing) {
-      existing.count += 1;
-    } else {
-      map.set(a.clusterSlug, {
-        slug: a.clusterSlug,
-        name: a.clusterName,
-        count: 1,
-      });
-    }
-  }
-  return Array.from(map.values());
 }

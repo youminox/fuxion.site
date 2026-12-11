@@ -9,11 +9,14 @@ import ProductInlineCta from "@/components/ProductInlineCta";
 import {
   cleanSeoTitle,
   getAllCategories,
-  getArticlesByCategory,
   getCategoryBySlug,
   getProductsByCategory,
   SITE_URL,
+  toCatalogProduct,
 } from "@/lib/data";
+import { getArticlesByCategory } from "@/lib/articles";
+
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return getAllCategories().map((c) => ({ slug: c.slug }));
@@ -88,7 +91,7 @@ export default async function LineaPage({
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold uppercase tracking-wider text-[#EFFBC4] mb-3">
               <span>{category.icon}</span>
-              <span>{category.step} · FuXion Oficial</span>
+              <span>{category.step} · Distribuidor Autorizado FuXion</span>
             </span>
             <h1
               className="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-3"
@@ -131,7 +134,7 @@ export default async function LineaPage({
           {/* Grid de Productos de la Línea */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-14">
             {products.map((product) => (
-              <ProductCard key={product.slug} product={product} />
+              <ProductCard key={product.slug} product={toCatalogProduct(product)} />
             ))}
           </div>
 

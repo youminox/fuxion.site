@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import articleRedirectsData from "./src/data/article_redirects.json";
+
+const articleRedirects = articleRedirectsData as { from: string; to: string }[];
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
@@ -40,29 +43,25 @@ const nextConfig: NextConfig = {
       },
     ]);
 
-    const mergedArticles = [
-      {
-        from: "como-quitar-la-ansiedad-por-comer-dulces-en-la-tarde-o-noche-con-biopro-fit-fuxion-peru",
-        to: "ansiedad-por-comer-dulces-tarde-frenar-antojos-proteina",
-      },
-      {
-        from: "cafe-verde-clorogenico-para-bajar-de-peso-en-peru-como-funciona-cafe-cafe-fit-fuxion-peru",
-        to: "cafe-verde-para-adelgazar-acido-clorogenico-cafe-fit-fuxion",
-      },
-    ].flatMap(({ from, to }) => [
-      {
-        source: `/blog/${from}`,
-        destination: `/blog/${to}/`,
-        permanent: true,
-      },
-      {
-        source: `/blog/${from}/`,
-        destination: `/blog/${to}/`,
-        permanent: true,
-      },
-    ]);
+    const seen = new Set<string>();
+    const curatedArticleRedirects = articleRedirects.flatMap(({ from, to }) => {
+      if (!from || !to || seen.has(from)) return [];
+      seen.add(from);
+      return [
+        {
+          source: `/blog/${from}`,
+          destination: to,
+          permanent: true,
+        },
+        {
+          source: `/blog/${from}/`,
+          destination: to,
+          permanent: true,
+        },
+      ];
+    });
 
-    return [...landingRedirects, ...mergedArticles];
+    return [...landingRedirects, ...curatedArticleRedirects];
   },
 };
 

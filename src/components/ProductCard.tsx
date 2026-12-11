@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import type { Product } from "@/lib/data";
+import type { CatalogProduct, Product } from "@/lib/data";
 import { useCountry } from "@/context/CountryContext";
 
-export default function ProductCard({ product }: { product: Product }) {
-  const { country, localize } = useCountry();
-  const loc = localize(product);
+export default function ProductCard({
+  product,
+}: {
+  product: CatalogProduct | Product;
+}) {
+  const { country, localizeCatalog } = useCountry();
+  const loc = localizeCatalog(product);
 
   return (
     <article className="group rounded-2xl border border-[#D7E4EC] bg-white overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_44px_-20px_rgba(0,147,221,0.28)]">
@@ -17,7 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
           className="relative block aspect-[4/3] bg-[#EDF7FD] overflow-hidden"
         >
           <img
-            src={product.bodegonImage || product.mainImage}
+            src={loc.image}
             alt={`${loc.localName} — FuXion ${country.name}`}
             loading="lazy"
             className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
@@ -30,9 +34,9 @@ export default function ProductCard({ product }: { product: Product }) {
               Sin stock
             </span>
           )}
-          {loc.presentations.length > 1 && (
+          {loc.presentationsCount > 1 && (
             <span className="absolute bottom-2.5 right-2.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#12232E]/85 text-white">
-              {loc.presentations.length} presentaciones
+              {loc.presentationsCount} presentaciones
             </span>
           )}
         </Link>

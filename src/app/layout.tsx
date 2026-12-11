@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "FuXion Oficial: Catálogo 2026, Precios y Tienda Online (Perú, Colombia, EE. UU., México, Ecuador y Guatemala)",
-    template: "%s | FuXion Catálogo Oficial",
+      "Catálogo FuXion | Distribuidor Autorizado — Precios 2026 en 6 Países",
+    template: "%s | Catálogo FuXion | Distribuidor Autorizado",
   },
   description:
-    "Catálogo oficial de productos FuXion con precios en tu moneda local y compra directa en Perú (S/), Colombia (COP), Estados Unidos (USD), México (MXN), Ecuador (USD) y Guatemala (GTQ).",
+    "Catálogo de bebidas nutracéuticas FuXion administrado por Distribuidor Independiente Autorizado, con precios en moneda local y enlace directo de compra en Perú, Colombia, EE. UU., México, Ecuador y Guatemala.",
   keywords: [
     "fuxion peru",
     "fuxion colombia",
@@ -42,33 +42,21 @@ export const metadata: Metadata = {
     "beauty in fuxion",
     "vita xtra t fuxion",
   ],
-  alternates: {
-    canonical: `${SITE_URL}/`,
-    languages: {
-      "es-PE": `${SITE_URL}/?pais=pe`,
-      "es-CO": `${SITE_URL}/?pais=co`,
-      "es-US": `${SITE_URL}/?pais=us`,
-      "es-MX": `${SITE_URL}/?pais=mx`,
-      "es-EC": `${SITE_URL}/?pais=ec`,
-      "es-GT": `${SITE_URL}/?pais=gt`,
-      "x-default": `${SITE_URL}/`,
-    },
-  },
   openGraph: {
     type: "website",
     locale: "es_PE",
     url: `${SITE_URL}/`,
     siteName: SITE_NAME,
     title:
-      "FuXion — Catálogo Oficial y Tienda Online en 6 Países",
+      "Catálogo FuXion | Distribuidor Autorizado — Precios y Compra en 6 Países",
     description:
-      "Descubre todos los productos nutracéuticos FuXion con precios oficiales en la moneda de tu país (Perú, Colombia, EE. UU., México, Ecuador y Guatemala).",
+      "Descubre todos los productos nutracéuticos FuXion con precios en la moneda de tu país (Perú, Colombia, EE. UU., México, Ecuador y Guatemala) y compra directa en la plataforma oficial.",
     images: [
       {
         url: "/img/somos-fusion-nutraceutica.webp",
         width: 1200,
         height: 630,
-        alt: "FuXion — Fusión Nutracéutica",
+        alt: "Catálogo FuXion — Fusión Nutracéutica",
       },
     ],
   },

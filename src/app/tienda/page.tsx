@@ -8,41 +8,33 @@ import ProductInlineCta from "@/components/ProductInlineCta";
 import {
   getAllCategories,
   getAllCountries,
-  getAllProducts,
+  getCatalogProducts,
   LEGAL_OWNER,
   SITE_URL,
 } from "@/lib/data";
 
 export const metadata: Metadata = {
   title:
-    "Tienda y Catálogo Oficial FuXion 2026 (Perú, Colombia, EE. UU., México, Ecuador y Guatemala)",
+    "Catálogo FuXion 2026 y Precios por País (Perú, Colombia, EE. UU., México, Ecuador y Guatemala)",
   description:
-    "Explora la tienda y catálogo oficial de FuXion en 6 países con precios en tu moneda local: Perú (S/), Colombia (COP), Estados Unidos (USD), México (MXN), Ecuador (USD) y Guatemala (GTQ).",
+    "Explora el catálogo completo de productos FuXion con precios en tu moneda local (Perú, Colombia, EE. UU., México, Ecuador y Guatemala) y enlace directo de compra autorizada.",
   alternates: {
     canonical: `${SITE_URL}/tienda/`,
-    languages: {
-      "es-PE": `${SITE_URL}/tienda/?pais=pe`,
-      "es-CO": `${SITE_URL}/tienda/?pais=co`,
-      "es-US": `${SITE_URL}/tienda/?pais=us`,
-      "es-MX": `${SITE_URL}/tienda/?pais=mx`,
-      "es-EC": `${SITE_URL}/tienda/?pais=ec`,
-      "es-GT": `${SITE_URL}/tienda/?pais=gt`,
-    },
   },
 };
 
 export default function TiendaPage() {
-  const products = getAllProducts();
+  const products = getCatalogProducts();
   const categories = getAllCategories();
   const countries = getAllCountries();
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Tienda y Catálogo Oficial FuXion Multi-País",
+    name: "Catálogo FuXion Multi-País | Distribuidor Autorizado",
     url: `${SITE_URL}/tienda/`,
     description:
-      "Catálogo completo de bebidas nutracéuticas, proteínas y suplementos naturales FuXion con precios oficiales en Perú, Colombia, Estados Unidos, México, Ecuador y Guatemala.",
+      "Catálogo completo de bebidas nutracéuticas, proteínas y suplementos naturales FuXion con precios en moneda local en Perú, Colombia, Estados Unidos, México, Ecuador y Guatemala.",
   };
 
   return (
@@ -70,7 +62,7 @@ export default function TiendaPage() {
                   className="text-3xl sm:text-5xl font-extrabold text-white leading-tight"
                   style={{ fontFamily: "var(--display)" }}
                 >
-                  Tienda y Catálogo Oficial FuXion
+                  Catálogo FuXion y Compra Directa
                 </h1>
                 <p className="text-base sm:text-lg text-[#EAF6FD] mt-2 max-w-2xl">
                   Detectamos tu país automáticamente para mostrarte los
@@ -92,7 +84,7 @@ export default function TiendaPage() {
           <Breadcrumbs
             items={[
               { label: "Inicio", href: "/" },
-              { label: "Tienda y Catálogo Oficial" },
+              { label: "Catálogo FuXion" },
             ]}
           />
 

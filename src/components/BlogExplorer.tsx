@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { getProductBySlug, type ArticleSummary } from "@/lib/data";
+import type { ArticleSummary } from "@/lib/data";
 import { useCountry } from "@/context/CountryContext";
 
 interface BlogExplorerProps {
@@ -17,7 +17,7 @@ export default function BlogExplorer({
   const [selectedCluster, setSelectedCluster] = useState("all");
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
-  const { country, localize } = useCountry();
+  const { country, countryCode } = useCountry();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -26,7 +26,7 @@ export default function BlogExplorer({
         selectedCluster === "all" || a.clusterSlug === selectedCluster;
       if (!matchCluster) return false;
       if (!q) return true;
-      return `${a.title} ${a.excerpt} ${a.focusTopic} ${a.clusterName}`
+      return `${a.title} ${a.excerpt} ${a.clusterName}`
         .toLowerCase()
         .includes(q);
     });
@@ -115,13 +115,10 @@ export default function BlogExplorer({
       {/* Grid de Artículos */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {visibleArticles.map((art) => {
-          const prod = getProductBySlug(art.primaryProductSlug);
-          const loc = prod ? localize(prod) : null;
-          const buyUrl = loc ? loc.shopUrl : country.shopTiendaUrl;
-          const buyText =
-            loc && loc.availableInCountry
-              ? `${country.flag} Comprar (${loc.formattedPrice}) →`
-              : `${country.flag} Tienda ${country.shortName} →`;
+          const price = art.prices?.[countryCode];
+          const buyText = price
+            ? `${country.flag} Ver ficha (${price}) →`
+            : `${country.flag} Ver producto →`;
 
           return (
             <article
@@ -135,7 +132,7 @@ export default function BlogExplorer({
                 >
                   <img
                     src={art.heroImage}
-                    alt={art.heroAlt || art.title}
+                    alt={art.title}
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
@@ -166,12 +163,12 @@ export default function BlogExplorer({
                   >
                     Leer artículo →
                   </Link>
-                  <a
-                    href={buyUrl}
+                  <Link
+                    href={`/productos/${art.primaryProductSlug}/`}
                     className="px-2.5 py-1 rounded-full bg-[#E8F6D5] text-[#2F5207] hover:bg-[#8CC63F] hover:text-[#1F3105] transition-colors"
                   >
                     {buyText}
-                  </a>
+                  </Link>
                 </div>
               </div>
             </article>

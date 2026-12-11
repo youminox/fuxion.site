@@ -11,13 +11,16 @@ import {
   cleanSeoTitle,
   getAllCountries,
   getAllProducts,
-  getArticlesByProduct,
   getMerchantOfferExtras,
   getProductBySlug,
   getRelatedProducts,
   SITE_URL,
+  toCatalogProduct,
   type CountryCode,
 } from "@/lib/data";
+import { getArticlesByProduct } from "@/lib/articles";
+
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const products = getAllProducts();
@@ -41,14 +44,6 @@ export async function generateMetadata({
     description: product.seoDescription,
     alternates: {
       canonical: `${SITE_URL}/productos/${product.slug}/`,
-      languages: {
-        "es-PE": `${SITE_URL}/productos/${product.slug}/?pais=pe`,
-        "es-CO": `${SITE_URL}/productos/${product.slug}/?pais=co`,
-        "es-US": `${SITE_URL}/productos/${product.slug}/?pais=us`,
-        "es-MX": `${SITE_URL}/productos/${product.slug}/?pais=mx`,
-        "es-EC": `${SITE_URL}/productos/${product.slug}/?pais=ec`,
-        "es-GT": `${SITE_URL}/productos/${product.slug}/?pais=gt`,
-      },
     },
     openGraph: {
       type: "website",
@@ -59,7 +54,7 @@ export async function generateMetadata({
       images: [
         {
           url: ogImage,
-          alt: `${product.cleanName} — FuXion Oficial`,
+          alt: `${product.cleanName} — Catálogo FuXion`,
         },
       ],
     },
@@ -81,8 +76,8 @@ export default async function ProductDetailPage({
   const product = getProductBySlug(slug);
   if (!product) notFound();
 
-  const relatedProducts = getRelatedProducts(product);
-  const relatedArticles = getArticlesByProduct(product.slug, 12);
+  const relatedProducts = getRelatedProducts(product).map(toCatalogProduct);
+  const relatedArticles = getArticlesByProduct(product.slug, 6);
   const countries = getAllCountries();
 
   // Build multi-country Schema.org Offers across all countries where available
@@ -112,7 +107,7 @@ export default async function ProductDetailPage({
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${product.cleanName} — FuXion Oficial`,
+    name: product.cleanName,
     sku: product.sku,
     mpn: product.sku,
     brand: {
@@ -142,11 +137,6 @@ export default async function ProductDetailPage({
             url: product.shopUrl,
             ...getMerchantOfferExtras("pe"),
           },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "148",
-    },
   };
 
   const faqJsonLd = {

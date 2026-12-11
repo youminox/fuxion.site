@@ -1,10 +1,10 @@
 "use client";
 
-import type { Product } from "@/lib/data";
+import type { CatalogProduct, Product } from "@/lib/data";
 import { useCountry } from "@/context/CountryContext";
 
 interface ProductInlineCtaProps {
-  product?: Product;
+  product?: CatalogProduct | Product;
   variant?: "buy" | "lime" | "text";
   labelPrefix?: string;
   className?: string;
@@ -16,7 +16,7 @@ export default function ProductInlineCta({
   labelPrefix = "Comprar",
   className = "",
 }: ProductInlineCtaProps) {
-  const { country, localize } = useCountry();
+  const { country, localizeCatalog } = useCountry();
 
   if (!product) {
     return (
@@ -35,7 +35,7 @@ export default function ProductInlineCta({
     );
   }
 
-  const loc = localize(product);
+  const loc = localizeCatalog(product);
 
   if (variant === "text") {
     return (

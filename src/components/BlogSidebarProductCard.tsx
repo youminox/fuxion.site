@@ -154,7 +154,7 @@ export default function BlogSidebarProductCard({
       {/* Acceso a toda la tienda del país activo */}
       <div className="rounded-2xl border border-[#D7E4EC] bg-[#0093DD] text-[#FFFFF0] p-5">
         <p className="text-xs font-bold uppercase tracking-wider text-[#EFFBC4] mb-1">
-          {country.flag} Catálogo Oficial {country.name}
+          {country.flag} Catálogo FuXion {country.name}
         </p>
         <h4 className="text-lg font-extrabold text-white mb-2">
           Explora todos los productos FuXion en {country.currencyCode}

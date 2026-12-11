@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -15,19 +15,25 @@ import ArticleBlocksRenderer, {
 import AuthorBox from "@/components/article-blocks/AuthorBox";
 import {
   cleanSeoTitle,
-  getAllArticles,
-  getArticleBySlug,
-  getBlogCategoryBySlug,
   getMerchantOfferExtras,
   getProductBySlug,
-  getRelatedArticlesForArticle,
   LEGAL_LOCATION,
   LEGAL_OWNER,
   SITE_URL,
+  toCatalogProduct,
 } from "@/lib/data";
+import {
+  getArticleBySlug,
+  getBlogCategoryBySlug,
+  getRelatedArticlesForArticle,
+  getRenderableArticles,
+  isArticlePublished,
+} from "@/lib/articles";
+
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
-  return getAllArticles().map((a) => ({ slug: a.slug }));
+  return getRenderableArticles().map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({
@@ -38,6 +44,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) return {};
+  if (article.seoStatus === "redirect" && article.redirectTo) {
+    permanentRedirect(article.redirectTo);
+  }
 
   const primaryProduct = getProductBySlug(article.primaryProductSlug);
   const articleHeroImage = article.heroImage
@@ -51,9 +60,19 @@ export async function generateMetadata({
       ? primaryProduct.bodegonImage || primaryProduct.mainImage
       : `${SITE_URL}/img/somos-fusion-nutraceutica.webp`);
 
+  const isUnpublishedVault = !isArticlePublished(article);
+
   return {
     title: cleanSeoTitle(article.seoTitle),
     description: article.seoDescription,
+    ...(isUnpublishedVault
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     alternates: {
       canonical: `${SITE_URL}/blog/${article.slug}/`,
     },
@@ -67,7 +86,7 @@ export async function generateMetadata({
       images: [
         {
           url: ogImage,
-          alt: article.heroAlt || `${article.title} — FuXion Oficial`,
+          alt: article.heroAlt || `${article.title} — Catálogo FuXion`,
         },
       ],
     },
@@ -88,6 +107,9 @@ export default async function BlogPostPage({
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) notFound();
+  if (article.seoStatus === "redirect" && article.redirectTo) {
+    permanentRedirect(article.redirectTo);
+  }
 
   const primaryProduct = getProductBySlug(article.primaryProductSlug);
   if (!primaryProduct) notFound();
@@ -134,7 +156,7 @@ export default async function BlogPostPage({
     },
     publisher: {
       "@type": "Organization",
-      name: "FuXion Oficial — fuxion.site",
+      name: "Catálogo FuXion | Distribuidor Autorizado (fuxion.site)",
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/img/logo-fuxion-azul.webp`,
@@ -160,19 +182,6 @@ export default async function BlogPostPage({
         ...offerExtras,
       },
     },
-  };
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: article.faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: f.answer,
-      },
-    })),
   };
 
   const breadcrumbJsonLd = {
@@ -222,7 +231,7 @@ export default async function BlogPostPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([articleJsonLd, faqJsonLd, breadcrumbJsonLd]),
+          __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]),
         }}
       />
       <Header />
@@ -444,9 +453,9 @@ export default async function BlogPostPage({
                 Productos relacionados con esta guía
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <ProductCard product={primaryProduct} />
+                <ProductCard product={toCatalogProduct(primaryProduct)} />
                 {secondaryProducts.map((sp) => (
-                  <ProductCard key={sp.slug} product={sp} />
+                  <ProductCard key={sp.slug} product={toCatalogProduct(sp)} />
                 ))}
               </div>
             </section>

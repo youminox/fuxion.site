@@ -5,6 +5,8 @@ const COOKIE_NAME = "fx_country";
 
 export function middleware(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  const hasCountryParam =
+    searchParams.has("pais") || searchParams.has("country");
   const queryCountry = (
     searchParams.get("pais") ||
     searchParams.get("country") ||
@@ -17,6 +19,13 @@ export function middleware(request: NextRequest) {
     .toLowerCase()
     .trim();
 
+  const withNoindexIfParam = (response: NextResponse) => {
+    if (hasCountryParam) {
+      response.headers.set("X-Robots-Tag", "noindex, follow");
+    }
+    return response;
+  };
+
   // 1. Explicit URL parameter (?pais=co, ?pais=mx, etc.) overrides and persists
   if (SUPPORTED_COUNTRIES.has(queryCountry)) {
     const response = NextResponse.next();
@@ -25,12 +34,12 @@ export function middleware(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 180, // 180 days
       sameSite: "lax",
     });
-    return response;
+    return withNoindexIfParam(response);
   }
 
   // 2. If user already has a valid country cookie, keep it
   if (SUPPORTED_COUNTRIES.has(existingCookie)) {
-    return NextResponse.next();
+    return withNoindexIfParam(NextResponse.next());
   }
 
   // 3. Auto-detect via CDN / Edge Geo-IP headers (Vercel, Cloudflare, AppEngine, AWS)
@@ -55,10 +64,10 @@ export function middleware(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 90,
       sameSite: "lax",
     });
-    return response;
+    return withNoindexIfParam(response);
   }
 
-  return NextResponse.next();
+  return withNoindexIfParam(NextResponse.next());
 }
 
 export const config = {

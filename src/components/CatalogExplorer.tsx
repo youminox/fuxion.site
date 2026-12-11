@@ -1,33 +1,38 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type { Category, Product } from "@/lib/data";
+import type { CatalogProduct, Category, Product } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import { useCountry } from "@/context/CountryContext";
 
 interface CatalogExplorerProps {
-  products: Product[];
+  products: (CatalogProduct | Product)[];
   categories: Category[];
   initialCategory?: string;
+  initialVisibleCount?: number;
 }
 
 export default function CatalogExplorer({
   products,
   categories,
   initialCategory = "all",
+  initialVisibleCount = 16,
 }: CatalogExplorerProps) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState("");
-  const { country, countryCode, countries, setCountryCode, localize } =
+  const [visibleCount, setVisibleCount] = useState(initialVisibleCount);
+  const { country, countryCode, countries, setCountryCode, localizeCatalog } =
     useCountry();
 
   // Filter products available in the active country
   const availableProducts = useMemo(() => {
     const filtered = products
       .filter((p) => Boolean(p.countryOffers?.[countryCode]?.available))
-      .map((p) => localize(p));
-    return filtered.length > 0 ? filtered : products.map((p) => localize(p));
-  }, [products, countryCode, localize]);
+      .map((p) => localizeCatalog(p));
+    return filtered.length > 0
+      ? filtered
+      : products.map((p) => localizeCatalog(p));
+  }, [products, countryCode, localizeCatalog]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -36,10 +41,17 @@ export default function CatalogExplorer({
         selectedCategory === "all" || p.categorySlug === selectedCategory;
       if (!matchCat) return false;
       if (!q) return true;
-      const haystack = `${p.localName} ${p.rawLocalName} ${p.cleanName} ${p.name} ${p.sku} ${p.badge} ${p.categoryName} ${p.description} ${p.ingredientsRaw}`.toLowerCase();
+      const haystack = `${p.localName} ${p.cleanName} ${p.sku} ${p.badge} ${p.categoryName} ${p.shortDescription} ${p.searchKeywords}`.toLowerCase();
       return haystack.includes(q);
     });
   }, [availableProducts, selectedCategory, searchQuery]);
+
+  const visibleProducts = useMemo(() => {
+    if (searchQuery.trim() || selectedCategory !== "all") {
+      return filteredProducts;
+    }
+    return filteredProducts.slice(0, visibleCount);
+  }, [filteredProducts, searchQuery, selectedCategory, visibleCount]);
 
   return (
     <div>
@@ -50,7 +62,8 @@ export default function CatalogExplorer({
           <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#12232E]">
             <span className="text-lg">{country.flag}</span>
             <span>
-              Catálogo Oficial <strong>FuXion {country.name}</strong> en{" "}
+              Catálogo <strong>FuXion {country.name}</strong> (Distribuidor
+              Autorizado) en{" "}
               <span className="text-[#0093DD]">{country.currencyLabel}</span>
             </span>
           </div>
@@ -152,12 +165,33 @@ export default function CatalogExplorer({
       </div>
 
       {/* Grid de productos */}
-      {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
-        </div>
+      {visibleProducts.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+          {visibleProducts.length < filteredProducts.length && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
+                className="px-6 py-3 rounded-full bg-[#0093DD] hover:bg-[#0077B6] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+              >
+                Ver más productos (+24) — Quedan{" "}
+                {filteredProducts.length - visibleProducts.length}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredProducts.length)}
+                className="px-5 py-3 rounded-full border border-[#D7E4EC] bg-white hover:border-[#0093DD] text-[#12232E] font-semibold text-sm transition-colors cursor-pointer"
+              >
+                Ver los {filteredProducts.length} productos
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="rounded-2xl border border-[#D7E4EC] bg-white p-10 text-center">
           <p className="text-lg font-bold text-[#12232E] mb-2">

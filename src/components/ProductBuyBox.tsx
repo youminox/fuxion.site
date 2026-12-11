@@ -274,7 +274,7 @@ export default function ProductBuyBox({ product }: { product: Product }) {
               <span>
                 {loc.availableInCountry
                   ? `Comprar en Tienda Oficial ${country.name} (${currentPres.formattedPrice})`
-                  : `Ver Catálogo Oficial FuXion ${country.name} →`}
+                  : `Ver Catálogo FuXion ${country.name} →`}
               </span>
             </a>
           </div>

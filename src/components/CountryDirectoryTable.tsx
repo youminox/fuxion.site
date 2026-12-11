@@ -12,13 +12,13 @@ export default function CountryDirectoryTable() {
     <section className="pt-12 border-t border-[#D7E4EC]">
       <div className="xrule" aria-hidden="true" />
       <p className="text-xs font-bold uppercase tracking-wider text-[#0093DD] mb-1">
-        Directorio Oficial Completo · {country.flag} {country.name} (
+        Directorio Completo · {country.flag} {country.name} (
         {country.currencyCode})
       </p>
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#12232E] mb-2">
-            Catálogo Oficial FuXion {country.name} con Enlace Directo (
+            Catálogo FuXion {country.name} con Enlace Directo (
             {items.length} productos)
           </h2>
           <p className="text-sm sm:text-base text-[#5A6B78] max-w-3xl">

@@ -1,17 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CatalogExplorer from "@/components/CatalogExplorer";
 import ProductInlineCta from "@/components/ProductInlineCta";
 import {
-  getAllArticles,
   getAllCategories,
   getAllCountries,
-  getAllProducts,
+  getCatalogProducts,
   getFlagshipProducts,
   getProductBySlug,
+  LEGAL_OWNER,
+  SITE_NAME,
   SITE_URL,
+  toCatalogProduct,
 } from "@/lib/data";
+import { getAllArticles } from "@/lib/articles";
+
+export const revalidate = 86400;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
+};
 
 const HOME_FAQS = [
   {
@@ -38,18 +50,23 @@ const HOME_FAQS = [
 
 export default function HomePage() {
   const flagships = getFlagshipProducts();
-  const allProducts = getAllProducts();
+  const catalogProducts = getCatalogProducts();
   const categories = getAllCategories();
   const countries = getAllCountries();
-  const featuredArticles = getAllArticles().slice(0, 12);
+  const indexedArticles = getAllArticles();
+  const featuredArticles = indexedArticles.slice(0, 12);
 
   const jsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "FuXion Oficial — Catálogo y Tienda Transaccional en 6 Países",
+      name: SITE_NAME,
       url: `${SITE_URL}/`,
       inLanguage: "es",
+      publisher: {
+        "@type": "Person",
+        name: LEGAL_OWNER,
+      },
     },
     {
       "@context": "https://schema.org",
@@ -90,7 +107,7 @@ export default function HomePage() {
           <div className="absolute inset-0" aria-hidden="true">
             <img
               src="/img/somos-fusion-nutraceutica.webp"
-              alt="Somos Fusión Nutracéutica — FuXion Oficial"
+              alt="Somos Fusión Nutracéutica — Catálogo FuXion"
               className="w-full h-full object-cover object-[50%_40%]"
               fetchPriority="high"
             />
@@ -109,7 +126,7 @@ export default function HomePage() {
                 className="inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#EFFBC4] mb-3"
                 style={{ fontFamily: "var(--display)" }}
               >
-                <span>Fusión Nutracéutica® · Tienda Oficial en 6 Países</span>
+                <span>Fusión Nutracéutica® · Distribuidor Autorizado en 6 Países</span>
                 <span>
                   ({countries.map((c) => `${c.flag} ${c.currencyCode}`).join(" · ")})
                 </span>
@@ -150,10 +167,10 @@ export default function HomePage() {
                   <b className="text-[#EFFBC4]">6 Países</b> · Moneda Local
                 </span>
                 <span className="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs text-[#F0FAFF]">
-                  <b className="text-[#EFFBC4]">4,9/5</b> · 2.300+ reseñas
+                  <b className="text-[#EFFBC4]">Compra Directa</b> · Plataforma FuXion
                 </span>
                 <span className="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs text-[#F0FAFF]">
-                  <b className="text-[#EFFBC4]">+55.000</b> clientes activos
+                  <b className="text-[#EFFBC4]">Envío a Domicilio</b> · 1 a 5 días hábiles
                 </span>
                 <span className="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs text-[#F0FAFF]">
                   <b className="text-[#EFFBC4]">Clean Label</b> garantizado
@@ -172,7 +189,7 @@ export default function HomePage() {
                 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0093DD] mb-1.5"
                 style={{ fontFamily: "var(--display)" }}
               >
-                Catálogo Oficial Internacional 2026
+                Catálogo FuXion 2026 · Distribuidor Autorizado
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#12232E] mb-3">
                 Todos los productos FuXion en tu moneda local
@@ -188,7 +205,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <CatalogExplorer products={allProducts} categories={categories} />
+            <CatalogExplorer products={catalogProducts} categories={categories} />
           </div>
         </section>
 
@@ -216,7 +233,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {categories.map((cat) => {
-                const catProds = allProducts.filter(
+                const catProds = catalogProducts.filter(
                   (p) => p.categorySlug === cat.slug
                 );
                 return (
@@ -308,10 +325,10 @@ export default function HomePage() {
               </div>
               <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { b: "2006", s: "año de fundación" },
-                  { b: "6 Países", s: "tienda directa online" },
-                  { b: "+55.000", s: "personas la eligen" },
-                  { b: "100%", s: "de origen natural" },
+                  { b: "2006", s: "año de fundación FuXion" },
+                  { b: "6 Países", s: "compra en moneda local" },
+                  { b: "Clean Label", s: "etiqueta limpia natural" },
+                  { b: "100%", s: "despacho oficial directo" },
                 ].map((st, idx) => (
                   <div
                     key={idx}
@@ -415,22 +432,24 @@ export default function HomePage() {
                   Guías de uso, beneficios y salud nutracéutica
                 </h2>
                 <p className="text-[#5A6B78] text-base mt-2 max-w-2xl">
-                  Explora más de 400 artículos especializados sobre cómo tomar
-                  cada producto, horarios recomendados y planes de salud con
-                  enlaces adaptados a tu país y moneda.
+                  Explora nuestras {indexedArticles.length} guías especializadas
+                  sobre cómo tomar cada producto, ingredientes reales de etiqueta
+                  y horarios recomendados con enlaces adaptados a tu país y
+                  moneda.
                 </p>
               </div>
               <Link
                 href="/blog/"
                 className="btn-fx btn-fx--buy text-sm shrink-0 self-start md:self-auto"
               >
-                Ver los +400 Artículos →
+                Ver las {indexedArticles.length} Guías →
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {featuredArticles.map((art) => {
-                const artProd = getProductBySlug(art.primaryProductSlug);
+                const rawProd = getProductBySlug(art.primaryProductSlug);
+                const artProd = rawProd ? toCatalogProduct(rawProd) : undefined;
                 return (
                   <article
                     key={art.slug}
