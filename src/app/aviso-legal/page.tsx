@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { LEGAL_LOCATION, LEGAL_OWNER, SITE_URL } from "@/lib/data";
+import { LEGAL_EMAIL, LEGAL_LOCATION, LEGAL_OWNER, SITE_URL } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Aviso Legal y Condiciones de Uso",
@@ -50,6 +50,10 @@ export default function AvisoLegalPage() {
               <li>
                 <strong>Condición Comercial:</strong> Distribuidor / Empresario
                 Independiente Autorizado de FuXion Biotech SAC en el Perú.
+              </li>
+              <li>
+                <strong>Correo de Contacto:</strong>{" "}
+                <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>
               </li>
               <li>
                 <strong>Sitio Web:</strong> <code>{SITE_URL}</code>

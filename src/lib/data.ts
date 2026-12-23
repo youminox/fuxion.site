@@ -9,6 +9,7 @@ export const SHOP_BASE_URL = "https://carlos-lingan.site.fuxion.com";
 export const SHOP_TIENDA_URL = "https://carlos-lingan.site.fuxion.com/pe/tienda/";
 export const LEGAL_OWNER = "CARLOS EDEN LINGAN BORJA";
 export const LEGAL_LOCATION = "Lima, Perú";
+export const LEGAL_EMAIL = "info@charlielingan.com";
 
 export type CountryCode = "pe" | "co" | "us" | "mx" | "ec" | "gt";
 

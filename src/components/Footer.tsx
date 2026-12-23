@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LEGAL_LOCATION, LEGAL_OWNER } from "@/lib/data";
+import { LEGAL_LOCATION } from "@/lib/data";
 import { useCountry } from "@/context/CountryContext";
 
 export default function Footer() {
@@ -176,7 +176,14 @@ export default function Footer() {
             Fuxion, <em className="not-italic text-[#EFFBC4]">mejoramos tu vida</em>
           </p>
           <p className="text-xs sm:text-sm text-[#FFFFF0]">
-            © {new Date().getFullYear()} fuxion.site · Titular: {LEGAL_OWNER} (Domiciliado en {LEGAL_LOCATION}).
+            © {new Date().getFullYear()} fuxion.site · Esta web es Propiedad de{" "}
+            <Link
+              href="/carlos-eden-lingan-borja/"
+              className="font-bold text-[#EFFBC4] underline underline-offset-2 hover:text-white"
+            >
+              CARLOS EDEN LINGAN BORJA
+            </Link>
+            . ({LEGAL_LOCATION})
           </p>
         </div>
 

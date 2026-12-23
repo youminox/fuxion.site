@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -125,13 +126,12 @@ export default function SobreNosotrosPage() {
               >
                 Explorar Tienda Oficial FuXion →
               </a>
-              <a
-                href="https://charlielingan.com/"
-                rel="noopener"
+              <Link
+                href="/carlos-eden-lingan-borja/"
                 className="btn-fx btn-fx--ghost text-sm sm:text-base font-bold"
               >
-                Perfil del Titular (charlielingan.com) →
-              </a>
+                Ficha Oficial del Titular →
+              </Link>
             </div>
           </div>
         </div>
